@@ -10,4 +10,6 @@ gem "jekyll-sitemap", "~> 1.4"
 
 gem "jekyll-feed", "~> 0.18.0"
 
-gem "kramdown", "~> 2.5.2"
+gem "bigdecimal", "~> 4.1"
+
+gem "kramdown", "~> 2.6.1"

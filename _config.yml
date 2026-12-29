@@ -6,7 +6,7 @@ baseurl: ""
 lang: en
 locale: en_US
 timezone: Europe/Istanbul
-asset_version: "20261106-1"
+asset_version: "20261229-4"
 
 author:
   name: Mehmet Ayberk

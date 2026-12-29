@@ -1,6 +1,9 @@
 let navigationIndicator = document.getElementById("indicator");
 let navigationTimeout = 0;
 let progressFrame = 0;
+const newYearSequence = "winterprotocol";
+let newYearBuffer = "";
+let newYearBufferTimeout = 0;
 
 pill("#page", {
   onLoading() {
@@ -254,6 +257,55 @@ function updateReadingProgress() {
   });
 }
 
+function isTypingTarget(target) {
+  if (!(target instanceof Element)) return false;
+  return target.matches("input, textarea, select") || target.isContentEditable;
+}
+
+async function handleNewYearSequence(event) {
+  if (
+    event.defaultPrevented ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.isComposing ||
+    event.key.length !== 1 ||
+    isTypingTarget(event.target)
+  ) {
+    return;
+  }
+
+  const key = event.key.toLowerCase();
+  const candidate = `${newYearBuffer}${key}`;
+  newYearBuffer = newYearSequence.startsWith(candidate)
+    ? candidate
+    : newYearSequence.startsWith(key)
+      ? key
+      : "";
+
+  if (newYearBufferTimeout) window.clearTimeout(newYearBufferTimeout);
+  newYearBufferTimeout = window.setTimeout(() => {
+    newYearBuffer = "";
+    newYearBufferTimeout = 0;
+  }, 3500);
+
+  if (newYearBuffer !== newYearSequence) return;
+
+  newYearBuffer = "";
+  window.clearTimeout(newYearBufferTimeout);
+  newYearBufferTimeout = 0;
+
+  const effectUrl = new URL("./new-year.js", import.meta.url);
+  effectUrl.search = new URL(import.meta.url).search;
+
+  try {
+    const { launchNewYearSequence } = await import(effectUrl.href);
+    launchNewYearSequence();
+  } catch {
+    // The site remains fully usable if the optional effect cannot load.
+  }
+}
+
 document.addEventListener("click", async event => {
   const filter = event.target.closest("[data-language-filter]");
   if (filter) {
@@ -295,6 +347,8 @@ document.addEventListener("click", async event => {
 });
 
 document.addEventListener("keydown", event => {
+  handleNewYearSequence(event);
+
   const image = event.target.closest("img[data-lightbox-ready='true']");
   if (!image || (event.key !== "Enter" && event.key !== " ")) return;
   event.preventDefault();
